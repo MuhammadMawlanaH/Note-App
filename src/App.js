@@ -1,25 +1,57 @@
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { nanoid } from "nanoid";
+import { Navigate } from "react-router-dom";
+import Notes from "./Components/Notes";
+import EditNotes from "./Components/EditNotes";
 
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+	// const [notesData, setNotesData] = useState([]);
+
+	const [notesData, setNotesData] = useState(() => {
+		const saveNotes = localStorage.getItem("notes");
+		return saveNotes ? JSON.parse(saveNotes) : [];
+	});
+
+	const addNotes = (title, content) => {
+		const newNote = {
+			id: nanoid(),
+			title: title,
+			content: content,
+			date: new Date().toLocaleDateString(),
+		};
+
+		const newNotes = [...notesData, newNote];
+		setNotesData(newNotes);
+	};
+
+	// SAVE notes
+	useEffect(() => {
+		localStorage.setItem("notes", JSON.stringify(notesData));
+	}, [notesData]);
+
+	const deleteNotes = (id) => {
+		const deleteNote = notesData.filter((note) => note.id !== id);
+		setNotesData(deleteNote);
+	};
+	return (
+		<Router>
+			<Routes>
+				<Route path="/" element={<Navigate to="/Notes" />}></Route>
+				<Route
+					path="/Notes"
+					element={
+						<Notes
+							onClickAdd={addNotes}
+							notes={notesData}
+							onDelete={deleteNotes}
+						/>
+					}
+				></Route>
+				<Route path="/Edit" element={<EditNotes onClickAdd={addNotes} />} />
+			</Routes>
+		</Router>
+	);
 }
 
 export default App;
